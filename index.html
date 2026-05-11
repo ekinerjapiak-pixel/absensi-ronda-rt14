@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Ronda</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .tanggal {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    input, select, button {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .hasil {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Absensi Ronda</h1>
+
+  <div class="tanggal">
+    <input type="number" id="tanggal" placeholder="Tanggal">
+    <input type="number" id="bulan" placeholder="Bulan">
+    <input type="number" id="tahun" placeholder="Tahun">
+
+    <select id="hari">
+      <option value="Senin">Senin</option>
+      <option value="Selasa">Selasa</option>
+      <option value="Rabu">Rabu</option>
+      <option value="Kamis">Kamis</option>
+      <option value="Jumat">Jumat</option>
+      <option value="Sabtu">Sabtu</option>
+      <option value="Minggu">Minggu</option>
+    </select>
+
+    <input type="number" id="jimpitanManual" placeholder="Input Total Jimpitan">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama</th>
+        <th>Status</th>
+        <th>Keterangan</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+    </tbody>
+  </table>
+
+  <br>
+  <button onclick="simpanData()">Simpan Absensi</button>
+  <button onclick="exportExcel()">Export Excel</button>
+
+  <div class="hasil">
+    <h3>Total Jimpitan Manual: Rp <span id="total">0</span></h3>
+  </div>
+
+  <div class="hasil">
+    <h2>Filter Laporan Bulanan</h2>
+
+    <select id="filterBulan" onchange="filterLaporan()">
+      <option value="">Semua Bulan</option>
+      <option value="1">Januari</option>
+      <option value="2">Februari</option>
+      <option value="3">Maret</option>
+      <option value="4">April</option>
+      <option value="5">Mei</option>
+      <option value="6">Juni</option>
+      <option value="7">Juli</option>
+      <option value="8">Agustus</option>
+      <option value="9">September</option>
+      <option value="10">Oktober</option>
+      <option value="11">November</option>
+      <option value="12">Desember</option>
+    </select>
+  </div>
+
+  <div class="hasil">
+    <h2>Riwayat Absensi</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Hari</th>
+          <th>Nama</th>
+          <th>Status</th>
+          <th>Jimpitan</th>
+        </tr>
+      </thead>
+      <tbody id="riwayat"></tbody>
+      <tbody id="hasilFilter"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const jadwal = {
+    "Senin": [
+      "AHSAN HABIBI",
+      "EFENDI",
+      "MAHRUS",
+      "MUSA",
+      "UDIN",
+      "PRAYIT",
+      "ADI",
+      "CANIGIA"
+    ],
+    "Selasa": [
+      "PAK DE AGUS",
+      "EKO",
+      "ZUHRI",
+      "RIZAL",
+      "DOBIT",
+      "JOHAN",
+      "KHUDORI",
+      "FERNANDA",
+      "YUDHA",
+      "ADI R"
+    ],
+    "Rabu": [
+      "HERMAN",
+      "KHOIRUDIN",
+      "EKA FANDI",
+      "DWIKI",
+      "RIZAL B",
+      "SATRIA",
+      "ARIS"
+    ],
+    "Kamis": [
+      "SARNO",
+      "ROKHIM",
+      "ROSI",
+      "KHOLIL",
+      "SLAMET K",
+      "ABIDIN",
+      "SANOM",
+      "HASANI"
+    ],
+    "Jumat": [
+      "AGUS",
+      "BUDI",
+      "SAMSUL HADI",
+      "SALIM",
+      "GUNTUR",
+      "KOMARUDIN"
+    ],
+    "Sabtu": [
+      "NANANG S",
+      "BAGUS",
+      "DIO PRADIKA P",
+      "ABSARI",
+      "MUKHLAS",
+      "RIFQI",
+      "SLAMET SATE",
+      "FANDY"
+    ],
+    "Minggu": [
+      "NINDYA",
+      "SUKADI",
+      "QODIR",
+      "AMIRUL",
+      "JAYUS",
+      "JAINUL \( P MAD \)",
+      "ALI",
+      "ALDI"
+    ]
+  };
+
+  const tbody = document.getElementById("tbody");
+
+  function tampilkanAnggota() {
+    tbody.innerHTML = "";
+
+    const hari = document.getElementById("hari").value;
+    const anggota = jadwal[hari];
+
+    anggota.forEach((nama, i) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${nama}</td>
+          <td>
+            <select id="status${i}">
+              <option value="HADIR">HADIR</option>
+              <option value="IZIN">IZIN</option>
+              <option value="SAKIT">SAKIT</option>
+              <option value="TANPA KETERANGAN">TANPA KETERANGAN</option>
+            </select>
+          </td>
+          <td>Jimpitan dicatat di kolom atas</td>
+        </tr>
+      `;
+    });
+  }
+
+  tampilkanAnggota();
+
+    document.getElementById("jimpitanManual").value = localStorage.getItem("jimpitanManual") || 0;
+
+  function hitungTotal() {
+    let total = parseInt(document.getElementById("jimpitanManual")?.value) || 0;
+
+    document.getElementById("total").innerText = total.toLocaleString('id-ID');
+  }
+
+  function simpanData() {
+    const tanggal = document.getElementById("tanggal").value;
+    const bulan = document.getElementById("bulan").value;
+    const tahun = document.getElementById("tahun").value;
+    const hari = document.getElementById("hari").value;
+
+    if (!tanggal || !bulan || !tahun) {
+      alert("Tanggal, bulan, dan tahun harus diisi!");
+      return;
+    }
+
+    const anggota = jadwal[hari];
+    const riwayat = document.getElementById("riwayat");
+
+    anggota.forEach((nama, i) => {
+      const status = document.getElementById(`status${i}`).value;
+      const jimpitan = document.getElementById("jimpitanManual").value || 0;
+
+      riwayat.innerHTML += `
+        <tr>
+          <td>${tanggal}/${bulan}/${tahun}</td>
+          <td>${hari}</td>
+          <td>${nama}</td>
+          <td>${status}</td>
+          <td>Rp ${parseInt(jimpitan).toLocaleString('id-ID')}</td>
+        </tr>
+      `;
+    });
+
+    simpanLocal();
+    alert("Data absensi berhasil disimpan!");
+  }
+
+  function simpanLocal() {
+    localStorage.setItem("dataRiwayat", document.getElementById("riwayat").innerHTML);
+    localStorage.setItem("totalJimpitan", document.getElementById("total").innerText);
+
+    const dataInput = {
+      tanggal: document.getElementById("tanggal").value,
+      bulan: document.getElementById("bulan").value,
+      tahun: document.getElementById("tahun").value,
+      hari: document.getElementById("hari").value
+    };
+
+    localStorage.setItem("dataInput", JSON.stringify(dataInput));
+
+    const hari = document.getElementById("hari").value;
+    const anggota = jadwal[hari];
+
+    localStorage.setItem("jimpitanManual", document.getElementById("jimpitanManual").value || 0);
+  }
+
+  function loadLocal() {
+    document.getElementById("riwayat").innerHTML = localStorage.getItem("dataRiwayat") || "";
+    document.getElementById("total").innerText = localStorage.getItem("totalJimpitan") || "0";
+
+    const dataInput = JSON.parse(localStorage.getItem("dataInput"));
+
+    if (dataInput) {
+      document.getElementById("tanggal").value = dataInput.tanggal || "";
+      document.getElementById("bulan").value = dataInput.bulan || "";
+      document.getElementById("tahun").value = dataInput.tahun || "";
+      document.getElementById("hari").value = dataInput.hari || "Senin";
+    }
+  }
+
+  document.getElementById("hari").addEventListener("change", () => {
+    tampilkanAnggota();
+    simpanLocal();
+  });
+
+  document.addEventListener("input", () => {
+    hitungTotal();
+    simpanLocal();
+  });
+
+  loadLocal();
+  tampilkanAnggota();
+  hitungTotal();
+function filterLaporan() {
+    const filter = document.getElementById("filterBulan").value;
+    const tabel = document.getElementById("riwayat");
+    const rows = tabel.getElementsByTagName("tr");
+
+    for (let i = 0; i < rows.length; i++) {
+      const tanggal = rows[i].getElementsByTagName("td")[0];
+
+      if (tanggal) {
+        const isiTanggal = tanggal.textContent || tanggal.innerText;
+        const pecah = isiTanggal.split("/");
+        const bulan = parseInt(pecah[1]);
+
+        if (filter === "" || bulan == filter) {
+          rows[i].style.display = "";
+        } else {
+          rows[i].style.display = "none";
+        }
+      }
+    }
+  }
+
+  function exportExcel() {
+    let table = document.querySelector(".hasil table");
+
+    if (!table) {
+      alert("Tidak ada data untuk diexport!");
+      return;
+    }
+
+    let html = table.outerHTML;
+    let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+
+    let link = document.createElement('a');
+    link.href = url;
+    link.download = 'absensi_ronda.xls';
+    link.click();
+  }
+</script>
+
+</body>
+</html>
